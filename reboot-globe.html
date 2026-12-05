@@ -9,7 +9,7 @@
 </head>
 <body><main>
 <header><div class="eyebrow">OLDROOT STUDIOS / WORLD INDEX / GEO-001–004</div><h1>Reboot geography</h1><p class="muted">Interactive working atlas of the alternate Earth. <span class="badge">DEVELOPMENT PREVIEW</span></p></header>
-<div class="toolbar" aria-label="Map controls"><button data-view="america">Fractured America</button><button data-view="sonderland">Sonderland</button><button data-view="meridians">Meridian Islands</button><button data-view="world">Global view</button><button id="plus" aria-label="Zoom in">Zoom +</button><button id="minus" aria-label="Zoom out">Zoom −</button><button id="reset">Reset</button></div>
+<div class="toolbar" aria-label="Map controls"><button data-view="america">Fractured America</button><button data-view="sonderland">Sonderland</button><button data-view="meridians">Meridian Islands</button><button data-view="alaska">Alaska</button><button data-view="hawaii">Hawaii</button><button data-view="world">Global view</button><button id="plus" aria-label="Zoom in">Zoom +</button><button id="minus" aria-label="Zoom out">Zoom −</button><button id="reset">Reset</button></div>
 <div class="layout"><section class="panel"><div class="stage"><svg id="globe" role="img" aria-label="Rotatable globe showing draft OldRoot geography"></svg><div class="hud">DRAG TO ROTATE · SCROLL / PINCH TO ZOOM · SELECT TERRITORY</div></div><div class="note"><strong>Map status:</strong> State-level assignments are canon; striped states indicate shared control, not exact borders. Colorado’s ongoing war is proposed. Fictional landmass coordinates, shorelines and areas are schematic; Sonderland's internal kingdom borders are not yet defined.</div></section>
 <aside class="panel sidebar"><div class="info" aria-live="polite"><div class="eyebrow" id="infoType">GEOGRAPHY RECORD</div><h2 id="infoName">Fractured America</h2><div id="infoText">All 50 former states and Washington, D.C. are assigned. Select a colored state, fictional island, or faction below.</div><div id="status" class="status">Loading base map…</div></div><div><h2>Territorial directory</h2><div id="legend" class="legend"></div></div><div class="muted"><small>Legacy city pins are intentionally omitted from this draft. The original World Index remains unchanged.</small></div></aside></div>
 </main>
@@ -34,12 +34,13 @@ const factions={
  westhaven:{name:"West Haven",color:"#9ab7d8",text:"Independent Meridian nation."}
 };
 const groups={mob:["04","32","35","49"],corporate:["16","30","38","41","46","53","56"],cia:["01","05","17","18","19","20","21","26","27","28","29","31","39","47","55"],democratic:["10","11","13","24","34","36","37","42","45","51","54"],indigenous:["40"],england:["09","23","25","33","44","50"],cajun:["22"],wasteland:["12"],costa:["15"],russia:["02"]};
-const stateFaction={};for(const [key,ids] of Object.entries(groups))for(const id of ids)stateFaction[id]=key;
+const stateFaction={};for(const [key,ids] of Object.entries(groups))for(const id of ids){if(stateFaction[id])throw new Error("Duplicate state assignment: "+id);stateFaction[id]=key;}
 const splits={
  "06":{name:"California",keys:["corporate","mob"],text:"Northern California: Corporate–State Coalition. Southern California: Mob. Exact boundary not finalized."},
  "08":{name:"Colorado",keys:["corporate","mob"],text:"Divided between the Corporate–State Coalition and Mob. Ongoing territorial war is proposed, not locked canon."},
  "48":{name:"Texas",keys:["indigenous","cartel","mob","cajun"],text:"North: Indigenous Coalition. Central/south: Mexican Cartel. West: Mob. Portions of east: Cajun faction. Exact boundaries not finalized."}
 };
+if(Object.keys(stateFaction).length+Object.keys(splits).length!==51)throw new Error("Incomplete territory assignments");
 const islandSpecs=[
  ["Costa Real",1900000,158,30,"costa","Principal island and original homeland."],
  ["Pacifica",350000,177,34,"pacifica","Independent; never conquered."],
@@ -47,8 +48,8 @@ const islandSpecs=[
  ["Malewa Island",260000,172,13,"costa","Negotiated annexation to avoid warfare."],
  ["Palora",230000,146,14,"costa","Costa Real's first conquest in 1991."],
  ["West Haven",230000,-170,11,"westhaven","Independent."],
- ["Coral Bay",210000,170,43,"costa","Leadership surrenders sovereignty against its population's wishes."],
- ["Port Royal",190000,150,43,"costa","Part of Costa Real before 1991."],
+ ["Coral Bay",210000,174,44,"costa","Leadership surrenders sovereignty against its population's wishes."],
+ ["Port Royal",190000,160,45,"costa","Part of Costa Real before 1991."],
  ["Copa Bay",170000,162,5,"costa","Conquered by Costa Real."],
  ["Orua",160000,-177,2,"costa","Negotiated annexation to avoid warfare."]
 ];
@@ -86,14 +87,14 @@ function render(){
  projection.translate([width/2,height/2]).scale(baseScale*scaleRatio).rotate(rotation);
  sphere.attr("d",path);grid.attr("d",path);
  if(world){land.datum(topojson.feature(world,world.objects.land)).attr("d",path);borders.datum(topojson.mesh(world,world.objects.countries,(a,b)=>a!==b)).attr("d",path);}
- statesLayer.selectAll("path").data(states,d=>d.id).join("path").attr("class","territory").attr("d",path).attr("fill",d=>splits[stateId(d)]?"url(#split-"+stateId(d)+")":factions[stateFaction[stateId(d)]].color).on("click",(e,d)=>{if(!lastDrag)stateInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties?.name||stateId(d));
- islandsLayer.selectAll("path").data(fictional,d=>d.properties.name).join("path").attr("class","territory").attr("fill",d=>factions[d.properties.key].color).attr("d",path).on("click",(e,d)=>{if(!lastDrag)islandInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties.name);
+ statesLayer.selectAll("path").data(states,d=>d.id).join("path").attr("class","territory").attr("data-state",stateId).attr("d",path).attr("fill",d=>splits[stateId(d)]?"url(#split-"+stateId(d)+")":factions[stateFaction[stateId(d)]].color).on("click",(e,d)=>{if(!lastDrag)stateInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties?.name||stateId(d));
+ islandsLayer.selectAll("path").data(fictional,d=>d.properties.name).join("path").attr("class","territory").attr("data-island",d=>d.properties.name).attr("fill",d=>factions[d.properties.key].color).attr("d",path).on("click",(e,d)=>{if(!lastDrag)islandInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties.name);
  const center=projection.invert([width/2,height/2]);const visible=fictional.filter(d=>center&&d3.geoDistance(center,d.properties.center)<Math.PI/2&& (scaleRatio>=1.25||["Sonderland","Costa Real","Pacifica","West Haven"].includes(d.properties.name)));
  labels.selectAll("text").data(visible,d=>d.properties.name).join("text").attr("class","label").attr("x",d=>projection(d.properties.center)[0]).attr("y",d=>projection(d.properties.center)[1]+4).text(d=>d.properties.name);
 }
 function resize(){const r=stage.getBoundingClientRect();width=r.width;height=r.height;baseScale=Math.min(width,height)*.45;svg.attr("viewBox","0 0 "+width+" "+height);render();}
 function setZoom(v){scaleRatio=Math.max(.65,Math.min(5,v));render();}
-const views={america:[100,-36,1.35],sonderland:[28,43,2.6],meridians:[-167,-24,2.1],world:[100,-20,.95]};
+const views={america:[100,-36,1.35],sonderland:[28,43,2.6],meridians:[-167,-24,2.1],alaska:[151,-64,1.85],hawaii:[156,-20,3.4],world:[100,-20,.95]};
 function go(view){const a=views[view];rotation=[a[0],a[1],0];setZoom(a[2]);}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
 document.querySelector("#plus").onclick=()=>setZoom(scaleRatio*1.2);document.querySelector("#minus").onclick=()=>setZoom(scaleRatio/1.2);document.querySelector("#reset").onclick=()=>go("america");
