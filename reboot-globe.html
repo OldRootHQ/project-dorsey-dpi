@@ -28,11 +28,14 @@ const factions={
  cajun:{name:"Cajun faction",color:"#b4b64b",text:"Louisiana and portions of eastern Texas. Organizational origins remain open."},
  wasteland:{name:"Florida wasteland",color:"#4b505d",text:"No unified controlling authority."},
  costa:{name:"Costa Real",color:"#b95353",text:"Eight major Meridian islands and Hawaii. Hawaii is acquired by conquest."},
- russia:{name:"Russia",color:"#91334c",text:"Alaska. Acquisition timing and circumstances remain undecided."},
+ russia:{name:"Russia",color:"#91334c",text:"Alaska is under Russian control. Acquisition timing and circumstances remain undecided."},
+ canada:{name:"Canada (neutral)",color:"#527e6d",text:"Friendly and neutral; no territorial ambitions toward former American territory."},
+ mexico:{name:"Mexico",color:"#618479",text:"Separate sovereign nation. Cartel control of Texas is not Mexican government annexation."},
  sonderland:{name:"Allied Kingdoms of Sonderland",color:"#69bdb2",text:"Four sovereign monarchies: Norvia, Marsten, Ellmark and Brenland. Greenland-sized neutral South Atlantic landmass."},
  pacifica:{name:"Pacifica",color:"#78aacb",text:"Independent Meridian nation. Indigenous Pacific heritage."},
  westhaven:{name:"West Haven",color:"#9ab7d8",text:"Independent Meridian nation."}
 };
+const countryFaction={"124":"canada","484":"mexico","643":"russia"};
 const groups={mob:["04","32","35","49"],corporate:["16","30","38","41","46","53","56"],cia:["01","05","17","18","19","20","21","26","27","28","29","31","39","47","55"],democratic:["10","11","13","24","34","36","37","42","45","51","54"],indigenous:["40"],england:["09","23","25","33","44","50"],cajun:["22"],wasteland:["12"],costa:["15"],russia:["02"]};
 const stateFaction={};for(const [key,ids] of Object.entries(groups))for(const id of ids){if(stateFaction[id])throw new Error("Duplicate state assignment: "+id);stateFaction[id]=key;}
 const splits={
@@ -61,7 +64,7 @@ const svg=d3.select("#globe"), stage=document.querySelector(".stage"), status=do
 const projection=d3.geoOrthographic().clipAngle(90).precision(.3), path=d3.geoPath(projection);
 const defs=svg.append("defs");
 for(const [id,split] of Object.entries(splits)){const p=defs.append("pattern").attr("id","split-"+id).attr("patternUnits","userSpaceOnUse").attr("width",split.keys.length*4).attr("height",8).attr("patternTransform","rotate(45)");split.keys.forEach((k,i)=>p.append("rect").attr("x",i*4).attr("width",4).attr("height",8).attr("fill",factions[k].color));}
-const root=svg.append("g"), sphere=root.append("path").datum({type:"Sphere"}).attr("class","sphere"), grid=root.append("path").datum(d3.geoGraticule10()).attr("class","grid"), land=root.append("path").attr("class","land"), borders=root.append("path").attr("class","border"), statesLayer=root.append("g"), islandsLayer=root.append("g"), labels=root.append("g");
+const root=svg.append("g"), sphere=root.append("path").datum({type:"Sphere"}).attr("class","sphere"), grid=root.append("path").datum(d3.geoGraticule10()).attr("class","grid"), land=root.append("path").attr("class","land"), borders=root.append("path").attr("class","border"), countryLayer=root.append("g"), statesLayer=root.append("g"), islandsLayer=root.append("g"), labels=root.append("g");
 let width=0,height=0,scaleRatio=1,baseScale=1,rotation=[100,-36,0],world=null,states=[],lastDrag=false;
 const rad=Math.PI/180,R=6371;
 function destination(lon,lat,bearing,angle){
@@ -86,7 +89,7 @@ function islandInfo(d){const p=d.properties;info(p.name,p.note+" Working area: a
 function render(){
  projection.translate([width/2,height/2]).scale(baseScale*scaleRatio).rotate(rotation);
  sphere.attr("d",path);grid.attr("d",path);
- if(world){land.datum(topojson.feature(world,world.objects.land)).attr("d",path);borders.datum(topojson.mesh(world,world.objects.countries,(a,b)=>a!==b)).attr("d",path);}
+ if(world){land.datum(topojson.feature(world,world.objects.land)).attr("d",path);borders.datum(topojson.mesh(world,world.objects.countries,(a,b)=>a!==b)).attr("d",path);const countries=topojson.feature(world,world.objects.countries).features.filter(d=>countryFaction[String(d.id).padStart(3,"0")]);countryLayer.selectAll("path").data(countries,d=>d.id).join("path").attr("class","territory").attr("data-country",d=>String(d.id).padStart(3,"0")).attr("d",path).attr("fill",d=>factions[countryFaction[String(d.id).padStart(3,"0")]].color).on("click",(e,d)=>{if(!lastDrag){const f=factions[countryFaction[String(d.id).padStart(3,"0")]];info(f.name,f.text,"NEIGHBORING NATION");}});}
  statesLayer.selectAll("path").data(states,d=>d.id).join("path").attr("class","territory").attr("data-state",stateId).attr("d",path).attr("fill",d=>splits[stateId(d)]?"url(#split-"+stateId(d)+")":factions[stateFaction[stateId(d)]].color).on("click",(e,d)=>{if(!lastDrag)stateInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties?.name||stateId(d));
  islandsLayer.selectAll("path").data(fictional,d=>d.properties.name).join("path").attr("class","territory").attr("data-island",d=>d.properties.name).attr("fill",d=>factions[d.properties.key].color).attr("d",path).on("click",(e,d)=>{if(!lastDrag)islandInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties.name);
  const center=projection.invert([width/2,height/2]);const visible=fictional.filter(d=>center&&d3.geoDistance(center,d.properties.center)<Math.PI/2&& (scaleRatio>=1.25||["Sonderland","Costa Real","Pacifica","West Haven"].includes(d.properties.name)));
