@@ -8,7 +8,7 @@
 </style>
 </head>
 <body><main>
-<header><div class="eyebrow">OLDROOT STUDIOS / WORLD INDEX / GEO-001–004</div><h1>Reboot geography</h1><p class="muted">Interactive working atlas of the alternate Earth. <span class="badge">PRIVATE DEVELOPMENT PREVIEW</span></p></header>
+<header><div class="eyebrow">OLDROOT STUDIOS / WORLD INDEX / GEO-001–004</div><h1>Reboot geography</h1><p class="muted">Interactive working atlas of the alternate Earth. <span class="badge">DEVELOPMENT PREVIEW</span></p></header>
 <div class="toolbar" aria-label="Map controls"><button data-view="america">Fractured America</button><button data-view="sonderland">Sonderland</button><button data-view="meridians">Meridian Islands</button><button data-view="world">Global view</button><button id="plus" aria-label="Zoom in">Zoom +</button><button id="minus" aria-label="Zoom out">Zoom −</button><button id="reset">Reset</button></div>
 <div class="layout"><section class="panel"><div class="stage"><svg id="globe" role="img" aria-label="Rotatable globe showing draft OldRoot geography"></svg><div class="hud">DRAG TO ROTATE · SCROLL / PINCH TO ZOOM · SELECT TERRITORY</div></div><div class="note"><strong>Map status:</strong> State-level assignments are canon; striped states indicate shared control, not exact borders. Colorado’s ongoing war is proposed. Fictional landmass coordinates, shorelines and areas are schematic; Sonderland's internal kingdom borders are not yet defined.</div></section>
 <aside class="panel sidebar"><div class="info" aria-live="polite"><div class="eyebrow" id="infoType">GEOGRAPHY RECORD</div><h2 id="infoName">Fractured America</h2><div id="infoText">All 50 former states and Washington, D.C. are assigned. Select a colored state, fictional island, or faction below.</div><div id="status" class="status">Loading base map…</div></div><div><h2>Territorial directory</h2><div id="legend" class="legend"></div></div><div class="muted"><small>Legacy city pins are intentionally omitted from this draft. The original World Index remains unchanged.</small></div></aside></div>
@@ -52,6 +52,10 @@ const islandSpecs=[
  ["Copa Bay",170000,162,5,"costa","Conquered by Costa Real."],
  ["Orua",160000,-177,2,"costa","Negotiated annexation to avoid warfare."]
 ];
+if (typeof d3 === "undefined" || typeof topojson === "undefined") {
+ document.querySelector("#status").textContent="Map engine unavailable. Reload with an internet connection.";
+ throw new Error("Map engine unavailable");
+}
 const svg=d3.select("#globe"), stage=document.querySelector(".stage"), status=document.querySelector("#status");
 const projection=d3.geoOrthographic().clipAngle(90).precision(.3), path=d3.geoPath(projection);
 const defs=svg.append("defs");
