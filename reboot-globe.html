@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>OldRoot | Reboot Geography Preview</title>
+<link rel="stylesheet" href="brand.css?v=17" />
+<style>
+:root{color-scheme:dark;--bg:#0b1719;--panel:#11272a;--line:#31504b;--ink:#e5efe5;--muted:#a8bdb3;--accent:#8be3a9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main.reboot-atlas-shell{max-width:1400px;margin:auto;padding:24px;background:var(--bg);color:var(--ink);min-height:100vh;position:relative;isolation:isolate}header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}h1{margin:4px 0;font-size:clamp(25px,4vw,44px);line-height:1.1;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 8px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.17em;font-weight:800;text-transform:uppercase}.muted,small{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}button{font:inherit;color:var(--ink);background:#17312f;border:1px solid #3e675b;border-radius:7px;padding:8px 12px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.stage{position:relative;min-height:340px;aspect-ratio:1.2;max-height:760px;background:radial-gradient(ellipse,#153b37,#091617 75%)}svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}svg.dragging{cursor:grabbing}.sphere{fill:#112a32;stroke:#91dca4;stroke-width:1.5}.grid{fill:none;stroke:#72a3a2;stroke-opacity:.15;stroke-width:.6}.land{fill:#39594d;stroke:#83a28a;stroke-width:.5}.border{fill:none;stroke:#a6c0a8;stroke-opacity:.35;stroke-width:.5}.territory{stroke:#d8e6db;stroke-opacity:.65;stroke-width:.45;cursor:pointer}.territory:hover{stroke:#fff;stroke-width:1.8;stroke-opacity:1}.label{font-size:10px;fill:white;paint-order:stroke;stroke:#0b1719;stroke-width:2px;pointer-events:none;text-anchor:middle;font-weight:700}.hud{position:absolute;bottom:10px;left:12px;right:12px;color:var(--muted);font-size:11px;pointer-events:none}.sidebar{padding:16px;display:flex;flex-direction:column;gap:18px}.info{border-bottom:1px solid var(--line);padding-bottom:15px}.legend{display:grid;gap:5px}.legend button{display:flex;gap:9px;align-items:center;text-align:left;background:transparent;border-color:transparent;padding:5px 2px}.swatch{width:13px;height:13px;border-radius:3px;flex-shrink:0;border:1px solid #c0d0c4}.note{padding:14px 16px;font-size:13px;border-top:1px solid var(--line)}.status{font-size:12px;color:var(--muted);margin-top:9px}.error{color:#ffce96}.badge{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:11px;letter-spacing:.06em;color:var(--accent)}@media(max-width:800px){main.reboot-atlas-shell{padding:12px}.layout{grid-template-columns:1fr}.stage{min-height:320px;aspect-ratio:1.05}.sidebar{padding:12px}}
+</style>
+</head>
+<body class="oldroot-after-dark reboot-atlas"><main class="reboot-atlas-shell">
+<header><div class="eyebrow">OLDROOT STUDIOS / WORLD INDEX / GEO-001–004</div><h1>Reboot geography</h1><p class="muted">Interactive working atlas of the alternate Earth. <span class="badge">DEVELOPMENT PREVIEW</span></p></header>
+<div class="toolbar" aria-label="Map controls"><button data-view="america">Fractured America</button><button data-view="sonderland">Sonderland</button><button data-view="meridians">Meridian Islands</button><button data-view="alaska">Alaska</button><button data-view="hawaii">Hawaii</button><button data-view="world">Global view</button><button id="plus" aria-label="Zoom in">Zoom +</button><button id="minus" aria-label="Zoom out">Zoom −</button><button id="reset">Reset</button></div>
+<div class="layout"><section class="panel"><div class="stage"><svg id="globe" role="img" aria-label="Rotatable globe showing draft OldRoot geography"></svg><div class="hud">DRAG TO ROTATE · SCROLL / PINCH TO ZOOM · SELECT TERRITORY</div></div><div class="note"><strong>Map status:</strong> State-level assignments are canon; striped states indicate shared control, not exact borders. Colorado’s ongoing war is proposed. Fictional landmass coordinates, shorelines and areas are schematic; Sonderland's internal kingdom borders are not yet defined.</div></section>
+<aside class="panel sidebar"><div class="info" aria-live="polite"><div class="eyebrow" id="infoType">GEOGRAPHY RECORD</div><h2 id="infoName">Fractured America</h2><div id="infoText">All 50 former states and Washington, D.C. are assigned. Select a colored state, fictional island, or faction below.</div><div id="status" class="status">Loading base map…</div></div><div><h2>Territorial directory</h2><div id="legend" class="legend"></div></div><div class="muted"><small>Legacy city pins are intentionally omitted from this draft. The original World Index remains unchanged.</small></div></aside></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+"use strict";
+const factions={
+ mob:{name:"Mob-controlled Southwest",color:"#c29452",text:"Southern California; Nevada, Utah, Arizona, New Mexico; parts of Colorado; western Texas strip extending to El Paso."},
+ corporate:{name:"Corporate–State Coalition",color:"#9469b9",text:"Northern California; Washington, Oregon, Idaho, Montana, Wyoming, North Dakota, South Dakota; parts of Colorado."},
+ cia:{name:"CIA-controlled territory",color:"#4c83c3",text:"Illinois, Ohio, Indiana, Michigan, Wisconsin, Minnesota, Iowa, Missouri, Arkansas, Kentucky, Tennessee, Mississippi, Alabama, Nebraska and Kansas."},
+ democratic:{name:"Surviving Democratic Nation",color:"#43966b",text:"New York, Pennsylvania, New Jersey, Delaware, Maryland, West Virginia, Virginia, North Carolina, South Carolina, Georgia and Washington, D.C."},
+ indigenous:{name:"Indigenous Coalition",color:"#45b9b1",text:"Oklahoma and northern Texas."},
+ england:{name:"Independent New England",color:"#c67bba",text:"Maine, New Hampshire, Vermont, Massachusetts, Connecticut and Rhode Island."},
+ cartel:{name:"Mexican Cartel",color:"#d66f38",text:"Central and southern Texas. Distinct from the Mexican government."},
+ cajun:{name:"Cajun faction",color:"#b4b64b",text:"Louisiana and portions of eastern Texas. Organizational origins remain open."},
+ wasteland:{name:"Florida wasteland",color:"#4b505d",text:"No unified controlling authority."},
+ costa:{name:"Costa Real",color:"#b95353",text:"Eight major Meridian islands and Hawaii. Hawaii is acquired by conquest."},
+ russia:{name:"Russia",color:"#91334c",text:"Alaska is under Russian control. Acquisition timing and circumstances remain undecided."},
+ canada:{name:"Canada (neutral)",color:"#527e6d",text:"Friendly and neutral; no territorial ambitions toward former American territory."},
+ mexico:{name:"Mexico",color:"#618479",text:"Separate sovereign nation. Cartel control of Texas is not Mexican government annexation."},
+ sonderland:{name:"Allied Kingdoms of Sonderland",color:"#69bdb2",text:"Four sovereign monarchies: Norvia, Marsten, Ellmark and Brenland. Greenland-sized neutral South Atlantic landmass."},
+ pacifica:{name:"Pacifica",color:"#78aacb",text:"Independent Meridian nation. Indigenous Pacific heritage."},
+ westhaven:{name:"West Haven",color:"#9ab7d8",text:"Independent Meridian nation."}
+};
+const countryFaction={"124":"canada","484":"mexico","643":"russia"};
+const groups={mob:["04","32","35","49"],corporate:["16","30","38","41","46","53","56"],cia:["01","05","17","18","19","20","21","26","27","28","29","31","39","47","55"],democratic:["10","11","13","24","34","36","37","42","45","51","54"],indigenous:["40"],england:["09","23","25","33","44","50"],cajun:["22"],wasteland:["12"],costa:["15"],russia:["02"]};
+const stateFaction={};for(const [key,ids] of Object.entries(groups))for(const id of ids){if(stateFaction[id])throw new Error("Duplicate state assignment: "+id);stateFaction[id]=key;}
+const splits={
+ "06":{name:"California",keys:["corporate","mob"],text:"Northern California: Corporate–State Coalition. Southern California: Mob. Exact boundary not finalized."},
+ "08":{name:"Colorado",keys:["corporate","mob"],text:"Divided between the Corporate–State Coalition and Mob. Ongoing territorial war is proposed, not locked canon."},
+ "48":{name:"Texas",keys:["indigenous","cartel","mob","cajun"],text:"North: Indigenous Coalition. Central/south: Mexican Cartel. West: Mob. Portions of east: Cajun faction. Exact boundaries not finalized."}
+};
+if(Object.keys(stateFaction).length+Object.keys(splits).length!==51)throw new Error("Incomplete territory assignments");
+const islandSpecs=[
+ ["Costa Real",1900000,158,30,"costa","Principal island and original homeland."],
+ ["Pacifica",350000,177,34,"pacifica","Independent; never conquered."],
+ ["Witten Island",300000,-177,20,"costa","Former American territory conquered by Costa Real."],
+ ["Malewa Island",260000,172,13,"costa","Negotiated annexation to avoid warfare."],
+ ["Palora",230000,146,14,"costa","Costa Real's first conquest in 1991."],
+ ["West Haven",230000,-170,11,"westhaven","Independent."],
+ ["Coral Bay",210000,174,44,"costa","Leadership surrenders sovereignty against its population's wishes."],
+ ["Port Royal",190000,160,45,"costa","Part of Costa Real before 1991."],
+ ["Copa Bay",170000,162,5,"costa","Conquered by Costa Real."],
+ ["Orua",160000,-177,2,"costa","Negotiated annexation to avoid warfare."]
+];
+if (typeof d3 === "undefined" || typeof topojson === "undefined") {
+ document.querySelector("#status").textContent="Map engine unavailable. Reload with an internet connection.";
+ throw new Error("Map engine unavailable");
+}
+const svg=d3.select("#globe"), stage=document.querySelector(".stage"), status=document.querySelector("#status");
+const projection=d3.geoOrthographic().clipAngle(90).precision(.3), path=d3.geoPath(projection);
+const defs=svg.append("defs");
+for(const [id,split] of Object.entries(splits)){const p=defs.append("pattern").attr("id","split-"+id).attr("patternUnits","userSpaceOnUse").attr("width",split.keys.length*4).attr("height",8).attr("patternTransform","rotate(45)");split.keys.forEach((k,i)=>p.append("rect").attr("x",i*4).attr("width",4).attr("height",8).attr("fill",factions[k].color));}
+const root=svg.append("g"), sphere=root.append("path").datum({type:"Sphere"}).attr("class","sphere"), grid=root.append("path").datum(d3.geoGraticule10()).attr("class","grid"), land=root.append("path").attr("class","land"), borders=root.append("path").attr("class","border"), countryLayer=root.append("g"), statesLayer=root.append("g"), islandsLayer=root.append("g"), labels=root.append("g");
+let width=0,height=0,scaleRatio=1,baseScale=1,rotation=[100,-36,0],world=null,states=[],lastDrag=false;
+const rad=Math.PI/180,R=6371;
+function destination(lon,lat,bearing,angle){
+ const a=bearing*rad, p=lat*rad,l=lon*rad;
+ const q=Math.asin(Math.sin(p)*Math.cos(angle)+Math.cos(p)*Math.sin(angle)*Math.cos(a));
+ const t=l+Math.atan2(Math.sin(a)*Math.sin(angle)*Math.cos(p),Math.cos(angle)-Math.sin(p)*Math.sin(q));
+ return [((t/rad+540)%360)-180,q/rad];
+}
+function draftLand(name,area,lon,lat,key,note,seed){
+ const target=area/(R*R);
+ function ring(radius){let coords=[];for(let i=0;i<96;i++){const a=i*360/96;const factor=1+.11*Math.sin((a*3+seed*41)*rad)+.075*Math.cos((a*5+seed*29)*rad)+.045*Math.sin((a*9+seed*17)*rad);coords.push(destination(lon,lat,a,radius*factor));}coords.push(coords[0]);let g={type:"Polygon",coordinates:[coords]};if(d3.geoArea(g)>2*Math.PI)g.coordinates[0].reverse();return g;}
+ let low=0,high=.6;for(let i=0;i<36;i++){const mid=(low+high)/2;if(d3.geoArea(ring(mid))<target)low=mid;else high=mid;}
+ return {type:"Feature",geometry:ring((low+high)/2),properties:{name,area,key,note,center:[lon,lat]}};
+}
+const fictional=[draftLand("Sonderland",2160000,-28,-43,"sonderland",factions.sonderland.text,11),...islandSpecs.map((s,i)=>draftLand(...s,i+1))];
+function info(name,text,type="GEOGRAPHY RECORD"){document.querySelector("#infoName").textContent=name;document.querySelector("#infoText").textContent=text;document.querySelector("#infoType").textContent=type;}
+const legend=document.querySelector("#legend");
+for(const [key,f] of Object.entries(factions)){const b=document.createElement("button");const sw=document.createElement("span");sw.className="swatch";sw.style.background=f.color;b.append(sw,document.createTextNode(f.name));b.addEventListener("click",()=>info(f.name,f.text,"TERRITORIAL FACTION"));legend.append(b);}
+function stateId(d){return String(d.id).padStart(2,"0");}
+function stateInfo(d){const id=stateId(d),split=splits[id],f=factions[stateFaction[id]];if(split)info(split.name,split.text,"DIVIDED STATE");else if(f)info(d.properties?.name||f.name,f.name+". "+f.text,"TERRITORY");}
+function islandInfo(d){const p=d.properties;info(p.name,p.note+" Working area: approximately "+p.area.toLocaleString("en-US")+" km². Coastline and placement provisional.","FICTIONAL GEOGRAPHY");}
+function render(){
+ projection.translate([width/2,height/2]).scale(baseScale*scaleRatio).rotate(rotation);
+ sphere.attr("d",path);grid.attr("d",path);
+ if(world){land.datum(topojson.feature(world,world.objects.land)).attr("d",path);borders.datum(topojson.mesh(world,world.objects.countries,(a,b)=>a!==b)).attr("d",path);const countries=topojson.feature(world,world.objects.countries).features.filter(d=>countryFaction[String(d.id).padStart(3,"0")]);countryLayer.selectAll("path").data(countries,d=>d.id).join("path").attr("class","territory").attr("data-country",d=>String(d.id).padStart(3,"0")).attr("d",path).attr("fill",d=>factions[countryFaction[String(d.id).padStart(3,"0")]].color).on("click",(e,d)=>{if(!lastDrag){const f=factions[countryFaction[String(d.id).padStart(3,"0")]];info(f.name,f.text,"NEIGHBORING NATION");}});}
+ statesLayer.selectAll("path").data(states,d=>d.id).join("path").attr("class","territory").attr("data-state",stateId).attr("d",path).attr("fill",d=>splits[stateId(d)]?"url(#split-"+stateId(d)+")":factions[stateFaction[stateId(d)]].color).on("click",(e,d)=>{if(!lastDrag)stateInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties?.name||stateId(d));
+ islandsLayer.selectAll("path").data(fictional,d=>d.properties.name).join("path").attr("class","territory").attr("data-island",d=>d.properties.name).attr("fill",d=>factions[d.properties.key].color).attr("d",path).on("click",(e,d)=>{if(!lastDrag)islandInfo(d);}).selectAll("title").data(d=>[d]).join("title").text(d=>d.properties.name);
+ const center=projection.invert([width/2,height/2]);const visible=fictional.filter(d=>center&&d3.geoDistance(center,d.properties.center)<Math.PI/2&& (scaleRatio>=1.25||["Sonderland","Costa Real","Pacifica","West Haven"].includes(d.properties.name)));
+ labels.selectAll("text").data(visible,d=>d.properties.name).join("text").attr("class","label").attr("x",d=>projection(d.properties.center)[0]).attr("y",d=>projection(d.properties.center)[1]+4).text(d=>d.properties.name);
+}
+function resize(){const r=stage.getBoundingClientRect();width=r.width;height=r.height;baseScale=Math.min(width,height)*.45;svg.attr("viewBox","0 0 "+width+" "+height);render();}
+function setZoom(v){scaleRatio=Math.max(.65,Math.min(5,v));render();}
+const views={america:[100,-36,1.35],sonderland:[28,43,2.6],meridians:[-167,-24,2.1],alaska:[151,-64,1.85],hawaii:[156,-20,3.4],world:[100,-20,.95]};
+function go(view){const a=views[view];rotation=[a[0],a[1],0];setZoom(a[2]);}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+document.querySelector("#plus").onclick=()=>setZoom(scaleRatio*1.2);document.querySelector("#minus").onclick=()=>setZoom(scaleRatio/1.2);document.querySelector("#reset").onclick=()=>go("america");
+svg.node().addEventListener("wheel",e=>{e.preventDefault();setZoom(scaleRatio*Math.exp(-e.deltaY*.001));},{passive:false});
+const pointers=new Map();let pinch=0,pinchScale=1,travel=0;
+const dist=()=>{const a=[...pointers.values()];return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0;};
+svg.node().addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;if(pointers.size===0){travel=0;lastDrag=false;}pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){pinch=dist();pinchScale=scaleRatio;lastDrag=true;}});
+svg.node().addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),dx=e.clientX-old.x,dy=e.clientY-old.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});travel+=Math.abs(dx)+Math.abs(dy);if(travel>5){lastDrag=true;svg.classed("dragging",true);try{svg.node().setPointerCapture(e.pointerId);}catch(_){}}if(pointers.size===2&&pinch>0){setZoom(pinchScale*dist()/pinch);}else if(lastDrag&&pointers.size===1){const speed=60/(baseScale*scaleRatio);rotation=[rotation[0]+dx*speed,Math.max(-89,Math.min(89,rotation[1]-dy*speed)),0];render();}});
+function end(e){pointers.delete(e.pointerId);pinch=0;if(!pointers.size)svg.classed("dragging",false);}
+for(const ev of ["pointerup","pointercancel","lostpointercapture"])svg.node().addEventListener(ev,end);
+svg.node().addEventListener("pointerleave",e=>{if(!svg.node().hasPointerCapture(e.pointerId))end(e);});
+new ResizeObserver(resize).observe(stage);
+resize();
+async function load(){
+ try{let data;for(const url of ["assets/data/world-110m.json","https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json"]){try{const res=await fetch(url);if(!res.ok)throw Error("HTTP "+res.status);data=await res.json();if(!data.objects?.land||!data.objects?.countries)throw Error("Missing objects");break;}catch(e){data=null;}}if(!data)throw Error("Base map unavailable");world=data;render();}catch(e){status.textContent="Base map unavailable. Fictional geography remains visible.";status.classList.add("error");}
+ try{const res=await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json");if(!res.ok)throw Error("HTTP "+res.status);const us=await res.json();states=topojson.feature(us,us.objects.states).features.filter(d=>stateFaction[stateId(d)]||splits[stateId(d)]);if(states.length!==51)throw Error("Incomplete state layer: "+states.length);render();status.textContent=world?"Base map and 50 states + D.C. loaded.":"State layer loaded; base map unavailable.";}catch(e){status.textContent="State geometry unavailable; see the territorial directory for assignments.";status.classList.add("error");}
+}
+go("america");load();
+</script></body></html>
