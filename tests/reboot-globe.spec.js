@@ -35,3 +35,18 @@ test('reboot atlas fits mobile and exposes faction information', async ({ page }
   await expect(page.locator('#infoText')).toContainText('Distinct from the Mexican government');
   await page.screenshot({path:'artifacts/visual-qa/reboot-globe-mobile.png',fullPage:true});
 });
+
+test('normal Locations route displays the new atlas instead of the old globe', async ({ page }) => {
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto('http://127.0.0.1:8000/locations.html');
+    await expect(page.locator('#worldAtlasFrame')).toBeVisible();
+    await expect(page.locator('#techGlobe')).toHaveCount(0);
+    const atlas = page.frameLocator('#worldAtlasFrame');
+    await expect(atlas.locator('#status')).toHaveText('Base map and 50 states + D.C. loaded.', {timeout:45000});
+    await expect(atlas.locator('[data-state]')).toHaveCount(51);
+    await expect(atlas.locator('[data-island]')).toHaveCount(11);
+    await expect(page.locator('#indexed-places')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2);
+  }
+});

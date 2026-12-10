@@ -20,7 +20,7 @@ const DARK_PAGES = [
   ['events.html', '.event-feature'],
   ['organizations.html', '.org-card'],
   ['organizations/dunamis-dynamics/', '.location-section'],
-  ['locations.html', '.location-terminal'],
+  ['locations.html', '#worldAtlas'],
   ['locations/baltimore/', '.location-section'],
   ['locations/seattle/', '.location-section'],
   ['locations/hilo/', '.location-section'],

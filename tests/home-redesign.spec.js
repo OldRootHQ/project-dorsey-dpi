@@ -72,12 +72,14 @@ test('Living Comic eight-panel homepage reflows within a phone viewport', async 
   expect(layout.ctaCount).toBe(3);
 });
 
-test('Locations retains the original interactive globe while adopting editorial shell', async ({ page }) => {
+test('Locations displays the reboot atlas in the editorial shell', async ({ page }) => {
   await page.goto(BASE + '/locations.html', { waitUntil: 'networkidle' });
   await expect(page.locator('body')).toHaveClass(/locations-living-comic/);
-  await expect(page.locator('#techGlobe')).toBeVisible();
-  await expect(page.locator('#earthView')).toBeVisible();
-  await expect(page.locator('#zoomInGlobe')).toBeVisible();
+  await expect(page.locator('#worldAtlasFrame')).toBeVisible();
+  const atlas = page.frameLocator('#worldAtlasFrame');
+  await expect(atlas.locator('#globe')).toBeVisible();
+  await expect(atlas.getByRole('button', {name:'Zoom in',exact:true})).toBeVisible();
+  await expect(page.locator('#techGlobe')).toHaveCount(0);
   await expect(page.locator('.locations-cosmic-copy')).toContainText('Every hero has a hometown');
 });
 

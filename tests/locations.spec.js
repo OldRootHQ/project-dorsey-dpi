@@ -8,7 +8,7 @@ test('Locations globe core interactions remain stable', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
-  await page.goto('http://127.0.0.1:8000/locations.html', { waitUntil: 'networkidle' });
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy', { waitUntil: 'networkidle' });
 
   await expect(page.locator('#techGlobe .location-node')).toHaveCount(9);
   const sharedLocationData = await page.evaluate(() => window.OLDROOT_LOCATIONS);
@@ -78,7 +78,7 @@ test('Locations globe core interactions remain stable', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#globeClusterPanel')).toBeHidden();
 
-  await page.goto('http://127.0.0.1:8000/locations.html#australia', { waitUntil: 'networkidle' });
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy#australia', { waitUntil: 'networkidle' });
   await expect(page.locator('#locationName')).toHaveText('Australia');
   await expect(page.locator('#locationStatus')).toHaveText('Reference');
   await expect(page.locator('#locationCharacter a')).toHaveText('Latch');
@@ -110,7 +110,7 @@ test('Locations globe core interactions remain stable', async ({ page }) => {
 test('Tucson globe surfaces Ballestera as a Nogales-area regional connection, not a Tucson resident', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://127.0.0.1:8000/locations.html#tucson', { waitUntil: 'networkidle' });
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy#tucson', { waitUntil: 'networkidle' });
 
   await expect(page.locator('#locationName')).toHaveText('Tucson, Arizona');
   await expect(page.locator('#locationCharacter a')).toHaveCount(1);
@@ -152,7 +152,7 @@ test('Locations globe prefers local world topology when the remote fallback is u
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/world-atlas@2.0.2/countries-110m.json', route => route.abort());
 
-  await page.goto('http://127.0.0.1:8000/locations.html', { waitUntil: 'networkidle' });
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy', { waitUntil: 'networkidle' });
   await expect(page.locator('#techGlobe .location-node')).toHaveCount(9);
   await expect(page.locator('#globeLoading')).toBeHidden();
   await expect(page.locator('.earth-land')).toHaveAttribute('d', /.+/);
@@ -165,7 +165,7 @@ test('Locations globe keeps location records usable when both topology sources f
   await page.route('**/assets/data/world-110m.json', route => route.abort());
   await page.route('**/world-atlas@2.0.2/countries-110m.json', route => route.abort());
 
-  await page.goto('http://127.0.0.1:8000/locations.html');
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy');
   await expect(page.locator('#techGlobe .location-node')).toHaveCount(9);
   await expect(page.locator('#globeLoading')).toContainText('MAP DETAIL UNAVAILABLE');
   await page.locator('[data-location="baltimore"]').click();
@@ -175,7 +175,7 @@ test('Locations globe keeps location records usable when both topology sources f
 
 test('Locations globe supports mobile drag and pinch while preserving page scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:8000/locations.html', { waitUntil: 'networkidle' });
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy', { waitUntil: 'networkidle' });
 
   const globe = page.locator('#techGlobe');
   const touchAction = await globe.evaluate(el => getComputedStyle(el).touchAction);
@@ -223,7 +223,7 @@ test('Locations globe supports mobile drag and pinch while preserving page scrol
 
 
 test('Locations keeps an interactive globe and a directory shortcut inside the Living Comic shell', async ({ page }) => {
-  await page.goto('http://127.0.0.1:8000/locations.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:8000/locations.html?view=legacy', { waitUntil: 'domcontentloaded' });
 
   const jump = page.locator('.location-jumpbar a');
   await expect(jump).toHaveAttribute('href', '#indexed-places');

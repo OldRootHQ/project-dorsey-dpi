@@ -51,9 +51,10 @@ test('Global mobile shell avoids unintended sideways scrolling', async ({ page }
 });
 test('The interactive world globe stays in the locations index', async ({ page }) => {
   await page.goto(BASE + '/locations.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#techGlobe')).toBeVisible();
-  await expect(page.locator('#earthView')).toBeVisible();
-  await expect(page.locator('#zoomInGlobe')).toBeVisible();
+  await expect(page.locator('#worldAtlasFrame')).toBeVisible();
+  const atlas = page.frameLocator('#worldAtlasFrame');
+  await expect(atlas.locator('#globe')).toBeVisible();
+  await expect(atlas.getByRole('button', {name:'Zoom in',exact:true})).toBeVisible();
 });
 
 

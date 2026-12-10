@@ -29,8 +29,8 @@
       <div class="locations-cosmic-copy">
         <div class="front-label">OLDROOT / WORLD INDEX</div>
         <h1>LOCATIONS</h1>
-        <p>Every hero has a hometown. Every conflict leaves its mark. Explore the established places of OldRoot on the interactive globe, or browse the location dossiers below.</p>
-        <p><a id="reboot-atlas-link" href="reboot-globe.html" style="display:inline-block;padding:10px 16px;border:1px solid #8be3a9;border-radius:6px;background:#17312f;color:#e5efe5;font-weight:700;text-decoration:none;max-width:100%">Explore the new World Atlas →</a><br><small>Reboot geography preview · The legacy location index remains below.</small></p>
+        <p>Every hero has a hometown. Explore the alternate Earth of OldRoot through the interactive World Atlas. Earlier location dossiers remain available below as legacy references.</p>
+
       </div>
       <aside class="location-cosmic-panel" aria-label="OldRoot cosmic scale reference">
         
@@ -40,11 +40,16 @@
     </section>
 
     <nav class="location-jumpbar" aria-label="Location page shortcuts">
-      <span><b>DIRECTORY SHORTCUT</b><small>Skip the globe and browse established location dossiers.</small></span>
+      <span><b>DIRECTORY SHORTCUT</b><small>Skip the atlas and browse legacy location dossiers.</small></span>
       <a href="#indexed-places">Jump to Indexed Places <i aria-hidden="true">↓</i></a>
     </nav>
 
-    <section class="world-console" aria-label="OldRoot global location index">
+    <section class="world-console" id="worldAtlas" aria-label="OldRoot interactive World Atlas" style="padding:0;overflow:hidden">
+      <iframe id="worldAtlasFrame" title="Interactive OldRoot World Atlas" src="reboot-globe.html?embed=1&amp;v=3" style="display:block;width:100%;height:900px;border:0" allow="fullscreen"></iframe>
+      <noscript><p><a href="reboot-globe.html">Open the interactive World Atlas</a></p></noscript>
+    </section>
+    <template id="legacy-globe-template">
+    <section class="world-console" aria-label="Archived OldRoot global location index">
       <div class="world-console-bar">
         <div>
           <span class="console-kicker">EARTH / ACTIVE INDEX</span>
@@ -116,9 +121,10 @@
       <p class="globe-scope-note"><strong>MAP SCOPE:</strong> The globe is a discovery index, not a street map. Real-world city detail and fictional geography are handled in their location records rather than by extreme globe zoom.</p>
     </section>
 
+    </template>
     <section class="location-dossier-list" id="indexed-places">
       <div class="home-section-heading">
-        <div><span class="lead-kicker">LOCATION DOSSIERS</span><h2>Indexed Places</h2></div>
+        <div><span class="lead-kicker">LEGACY LOCATION DOSSIERS</span><h2>Indexed Places</h2></div>
         <div class="location-directory-meta"><strong>07</strong><span>ESTABLISHED<br>DOSSIERS</span></div>
       </div>
       <div class="location-dossier-cards">
@@ -148,6 +154,31 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0"></script>
   <script src="location-data.js?v=5"></script>
+  <script>
+  (() => {
+    const atlas = document.getElementById("worldAtlas");
+    const frame = document.getElementById("worldAtlasFrame");
+    const key = location.hash.slice(1);
+    const legacy = new URLSearchParams(location.search).get("view") === "legacy" || Object.prototype.hasOwnProperty.call(window.OLDROOT_LOCATIONS || {}, key);
+    if (legacy) {
+      atlas.replaceWith(document.getElementById("legacy-globe-template").content.cloneNode(true));
+      return;
+    }
+    function fitAtlas() {
+      try {
+        const shell = frame.contentDocument.querySelector(".reboot-atlas-shell");
+        if (!shell) return;
+        const fit = () => { frame.style.height = Math.ceil(shell.getBoundingClientRect().height + 2) + "px"; };
+        fit();
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(shell);
+      } catch (error) {
+        // The initial frame height remains usable if the content is not accessible.
+      }
+    }
+    frame.addEventListener("load", fitAtlas);
+    if (frame.contentDocument?.readyState === "complete") fitAtlas();
+  })();
+  </script>
   <script src="locations.js?v=6"></script>
 <script src="nav.js?v=5"></script>
 </body>

@@ -33,7 +33,7 @@ test('registry explainer has readable avocado panel and no carbon overlay', asyn
 });
 
 test('world console outside the globe uses avocado while inner gold nodes remain styled by existing rules', async ({ page }) => {
-  await page.goto(BASE + '/locations.html');
+  await page.goto(BASE + '/locations.html?view=legacy');
   await expect(page.locator('.location-terminal')).toHaveCSS('border-top-color', 'rgb(183, 207, 138)');
   await expect(page.locator('.terminal-regional')).toBeVisible();
   await expect(page.locator('.terminal-regional p')).toHaveCSS('color', 'rgb(29, 57, 35)');
